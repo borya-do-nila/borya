@@ -4,3 +4,9 @@
 *.zip binary
 *.jar binary
 *.png binary
+*.yml text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+# Ресурсы мода — файлы Роберта: храним байт в байт, без преобразования концов строк
+src/main/resources/** -text
+src/client/resources/** -text

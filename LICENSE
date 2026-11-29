@@ -1,28 +1,27 @@
-Боря (McFriend), мод для Minecraft
-Copyright (c) 2026 DoNila. Все права защищены. All rights reserved.
+Тексты, шаблоны и другие материалы этого репозитория, написанные его участниками,
+распространяются по лицензии Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+Кто их использует, обязан указать источник и распространять свои версии под той же лицензией.
+Кратко: https://creativecommons.org/licenses/by-sa/4.0/deed.ru
+Полный текст: https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
-Мод «Боря» принадлежит автору.
+Мод «Боря» (McFriend) © 2026 DoNila (Роберт До Нила). Все права на мод принадлежат автору.
+Мод, его код, модели, текстуры, звуки, фразы, название и персонаж под эту лицензию не попадают.
+Автор публично разрешил сообществу дорабатывать мод при одном условии —
+не монетизировать его: https://t.me/mcfriend_borya/9 и https://t.me/mcfriend_borya/10
+Подробно — в docs/AUTHOR_PERMISSION.md. Правила проекта — в RULES.md.
 
-Можно:
-1. Скачать мод там, где его выложил автор, и играть в него.
-2. Снимать и выкладывать видео и стримы с модом.
+Этот репозиторий неофициальный: его ведёт фанат мода, а не автор и не его команда.
 
-Без письменного разрешения автора нельзя:
-1. Выкладывать мод или его части в другом месте, в том числе изменённые.
-2. Продавать мод или доступ к нему.
-3. Брать код, модели, текстуры, звуки или фразы мода в другие проекты.
+---
 
+Texts, templates and other materials in this repository written by its contributors
+are licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
-Borya (McFriend), a Minecraft mod
-Copyright (c) 2026 DoNila. All rights reserved.
+The mod "Borya" (McFriend) is © 2026 DoNila (Роберт До Нила). All rights to the mod belong to its author.
+The mod, its code, models, textures, sounds, lines, name and character are not covered by this license.
+The author publicly allowed the community to extend the mod on one condition:
+no monetization in any form (https://t.me/mcfriend_borya/9, https://t.me/mcfriend_borya/10).
+See docs/AUTHOR_PERMISSION.md and RULES.md.
 
-The mod "Borya" belongs to its author.
-
-You may:
-1. Download the mod from where the author published it and play it.
-2. Record and publish videos and streams with the mod.
-
-Without the author's written permission you may not:
-1. Re-upload the mod or any part of it anywhere else, including modified versions.
-2. Sell the mod or access to it.
-3. Use the mod's code, models, textures, sounds or lines in other projects.
+This repository is unofficial: it is run by a fan of the mod, not by its author or the author's team.

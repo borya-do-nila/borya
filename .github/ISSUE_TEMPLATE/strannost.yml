@@ -1,0 +1,101 @@
+name: Странность
+description: Боря сделал что-то не то, застрял, пропал или игра вылетела
+title: "[Странность] "
+labels: ["странность"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо, что помогаешь сделать Борю лучше!
+        Сначала [поищи среди странностей](https://github.com/borya-do-nila/borya/issues?q=is%3Aissue) — может, такую уже нашли.
+        Если нашли, поставь там 👍 и допиши в комментарии, как это было у тебя.
+
+  - type: textarea
+    id: what
+    attributes:
+      label: Что случилось?
+      description: Опиши, что сделал Боря (или что сломалось).
+      placeholder: Боря спустился в шахту и застрял на лестнице, крутится на месте.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что должно было произойти?
+      placeholder: Он должен был дойти до руды и вернуться ко мне.
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как это повторить?
+      description: Если не знаешь — так и напиши.
+      placeholder: |
+        1. Взять навык «Шахта»
+        2. Спуститься с Борей в пещеру
+        3. ...
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Где это было?
+      options:
+        - Шахта / «Сам ходит в шахту»
+        - Добыча (верстак, печка, инструменты, броня)
+        - Бой
+        - Дом, кровать и ночь
+        - Еда
+        - Навыки (окно K)
+        - Колесо R или окно H
+        - Ходьба, поиск дороги, застревание
+        - Вылет игры
+        - Другое
+    validations:
+      required: true
+
+  - type: dropdown
+    id: often
+    attributes:
+      label: Как часто это бывает?
+      options:
+        - Один раз
+        - Иногда
+        - Каждый раз
+    validations:
+      required: true
+
+  - type: input
+    id: skills
+    attributes:
+      label: Какие навыки у Бори взяты?
+      placeholder: Бой, Шахта, деревянные инструменты
+
+  - type: dropdown
+    id: marked
+    attributes:
+      label: Отметил момент клавишей B?
+      options:
+        - Да
+        - Нет
+
+  - type: input
+    id: versions
+    attributes:
+      label: Версии
+      value: "Боря 1.0.0 (бета), Minecraft 1.21.1, Fabric Loader "
+    validations:
+      required: true
+
+  - type: textarea
+    id: mods
+    attributes:
+      label: Другие моды
+      description: Если стоят ещё моды кроме Бори и Fabric API — перечисли их.
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Скриншоты, видео, логи
+      description: |
+        Перетащи сюда файлы. Если игра вылетела — обязательно приложи
+        `%appdata%\.minecraft\logs\latest.log` и свежий файл из `%appdata%\.minecraft\crash-reports`.

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Показать свой прогресс
+    url: https://github.com/borya-do-nila/borya/discussions/categories/show-and-tell
+    about: Навыки Бори, постройки, скриншоты и видео — в обсуждениях.
+  - name: Задать вопрос
+    url: https://github.com/borya-do-nila/borya/discussions/categories/q-a
+    about: «Как сделать…», «почему Боря…» — спроси других игроков.
+  - name: Предложить идею
+    url: https://github.com/borya-do-nila/borya/discussions/categories/ideas
+    about: Чего хотелось бы в моде.
