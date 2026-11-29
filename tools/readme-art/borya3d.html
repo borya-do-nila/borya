@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: transparent; } pre { display: none; }</style>
+<script src="https://unpkg.com/skinview3d@3.4.2/bundles/skinview3d.bundle.js"></script>
+<script src="skins/hd_base.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<pre id="out"></pre>
+<script>
+// Живой Боря: 3D-модель из игры + глаза, нарисованные по параметрам кода Роберта
+// (Face.CALM, Eyes, FacePanel): моргание 233 мс на 96%, веки 6%/4%, зрачок 231×248 из глаза 320.5×503.5,
+// градиент радужки и двухцветный зрачок из palette peeper_eyes.png, блик при зрачке шире 240.
+(async () => {
+  const out = document.getElementById('out');
+  try {
+    const W = 360, H = 440, DT = 0.030, N = 168, T = N * DT;      // 30 мс на кадр, 5.04 с, без шва
+    const base = new Image(); base.src = HD_BASE; await base.decode();
+    const sk = document.createElement('canvas'); sk.width = 640; sk.height = 640;
+    const g = sk.getContext('2d'); g.imageSmoothingEnabled = false;
+
+    // --- параметры Роберта ---
+    const EYE_W_U = 320.5, EYE_H_U = 503.5, PUPIL_W = 231, PUPIL_H = 248;
+    const LID_UP = 0.06, LID_DOWN = 0.04, BLINK_S = 0.233;          // BLINK_DEPTH 96%: 0.06+0.62 + 0.04+0.24
+    const GLINT_FROM = 240, GLINT_SIZE = 0.22, GLINT_X = -0.45, GLINT_Y = -0.45, GLINT_SECOND = 0.45;
+    const PUP_TOP = 'rgb(15,15,15)', PUP_BOT = 'rgb(33,21,24)', GLINT = 'rgb(255,253,242)';
+    const HX = 80, HY = 80;                                          // передняя сторона головы в HD-скине
+    const EYES = [{ x: 0, y: 30, w: 28, h: 40 }, { x: 52, y: 30, w: 28, h: 40 }];
+
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const easeOut = x => 1 - Math.pow(1 - x, 3);
+    const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+    // взгляд: [время, x, y] в долях от максимального сдвига зрачка; переход — быстрый скачок (саккада)
+    const SACC = 0.10;
+    const gazeKeys = [[0, 0, 0], [0.55, -0.85, 0.08], [1.30, 0.55, -0.65], [1.85, 0.9, 0.12],
+                      [2.70, 0.0, 0.05], [4.30, -0.35, 0.35], [4.75, 0, 0]];
+    function gazeAt(t) {
+      let k = 0; for (let i = 0; i < gazeKeys.length; i++) if (gazeKeys[i][0] <= t) k = i;
+      const cur = gazeKeys[k], prev = gazeKeys[Math.max(0, k - 1)];
+      const e = k === 0 ? 1 : easeOut(clamp((t - cur[0]) / SACC, 0, 1));
+      let gx = prev[1] + (cur[1] - prev[1]) * e, gy = prev[2] + (cur[2] - prev[2]) * e;
+      // покачивание взгляда после остановки (swayPause 0.5 с, медленный дрейф)
+      const held = clamp((t - cur[0] - 0.5) / 0.4, 0, 1) * clamp((4.75 - t) / 0.2 + (k === gazeKeys.length - 1 ? 0 : 1), 0, 1);
+      gx += held * 0.07 * Math.sin(t * 2 * Math.PI / 1.26 + 1.1);
+      gy += held * 0.06 * Math.sin(t * 2 * Math.PI / 1.68 + 0.3);
+      return [gx, gy];
+    }
+    // моргания: одно при переводе взгляда и одно двойное (у Роберта — 15% морганий двойные, через 250 мс)
+    const blinks = [1.72, 3.55, 3.80];
+    function blinkAt(t) {
+      let b = 0;
+      for (const s of blinks) {
+        const x = (t - s) / BLINK_S;
+        if (x >= 0 && x <= 1) b = Math.max(b, x < 0.4 ? easeInOut(x / 0.4) : x < 0.5 ? 1 : 1 - easeInOut((x - 0.5) / 0.5));
+      }
+      return b;
+    }
+    // зрачки расширяются, когда Боря смотрит на тебя с интересом — тогда появляется блик
+    function pupilAt(t) {
+      const k = easeInOut(clamp((t - 2.72) / 0.35, 0, 1)) * (1 - easeInOut(clamp((t - 4.25) / 0.35, 0, 1)));
+      return [PUPIL_W + (268 - PUPIL_W) * k, PUPIL_H + (292 - PUPIL_H) * k];
+    }
+
+    function drawEyes(t) {
+      g.drawImage(base, 0, 0);
+      const [gx, gy] = gazeAt(t), b = blinkAt(t), [pwU, phU] = pupilAt(t);
+      const top = LID_UP + b * 0.62, bottom = LID_DOWN + b * 0.24;
+      for (const E of EYES) {
+        const ex = HX + E.x, ey = HY + E.y, ew = E.w, eh = E.h, sx = ew / EYE_W_U, sy = eh / EYE_H_U;
+        const wy0 = Math.round(ey + eh * top), wy1 = Math.round(ey + eh * (1 - bottom));
+        if (wy1 <= wy0) continue;
+        g.save(); g.beginPath(); g.rect(ex, wy0, ew, wy1 - wy0); g.clip();
+        const grad = g.createLinearGradient(0, ey, 0, ey + eh);
+        grad.addColorStop(0, 'rgb(255,253,112)'); grad.addColorStop(0.5, 'rgb(255,244,89)'); grad.addColorStop(1, 'rgb(253,228,1)');
+        g.fillStyle = grad; g.fillRect(ex, ey, ew, eh);
+        const pw = Math.round(pwU * sx), ph = Math.round(phU * sy);
+        const cx = ex + ew / 2 + gx * ((ew - pw) / 2 - 2), cy = ey + eh / 2 + gy * ((eh - ph) / 2 - 3);
+        const px = Math.round(cx - pw / 2), py = Math.round(cy - ph / 2), half = Math.ceil(ph / 2);
+        g.fillStyle = PUP_TOP; g.fillRect(px, py, pw, half);
+        g.fillStyle = PUP_BOT; g.fillRect(px, py + half, pw, ph - half);
+        const share = (pwU - GLINT_FROM) / 40;
+        if (share > 0) {
+          const size = Math.max(1, Math.round(pwU * GLINT_SIZE * Math.min(1, share) * sx));
+          const s2 = Math.max(1, Math.round(size * GLINT_SECOND));
+          g.fillStyle = GLINT;
+          g.fillRect(Math.round(cx + GLINT_X * pw / 2 - size / 2), Math.round(cy + GLINT_Y * ph / 2 - size / 2), size, size);
+          g.fillRect(Math.round(cx - GLINT_X * pw / 2 - s2 / 2), Math.round(cy - GLINT_Y * ph / 2 - s2 / 2), s2, s2);
+        }
+        g.restore();
+      }
+      return [gx, gy];
+    }
+
+    const viewer = new skinview3d.SkinViewer({
+      canvas: document.getElementById('c'), width: W, height: H,
+      preserveDrawingBuffer: true, renderPaused: true,
+    });
+    viewer.renderer.setClearColor(0x000000, 0);
+    viewer.background = null;
+    viewer.fov = 38; viewer.zoom = 0.86;
+    viewer.animation = null; viewer.autoRotate = false;
+    viewer.globalLight.intensity = 3.0; viewer.cameraLight.intensity = 0.6;
+    const rimL = viewer.cameraLight.clone(); rimL.decay = 0; rimL.intensity = 9; rimL.color.set(0x9fb4ff);
+    rimL.position.set(-40, 30, -45); viewer.scene.add(rimL);
+    const rimR = viewer.cameraLight.clone(); rimR.decay = 0; rimR.intensity = 7; rimR.color.set(0xffd27a);
+    rimR.position.set(45, 20, -40); viewer.scene.add(rimR);
+
+    // голова плавно следует за взглядом; один прогон «вхолостую», чтобы петля была без шва
+    let headY = 0, headX = 0;
+    const frames = [];
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < N; i++) {
+        const t = i * DT;
+        const [gx, gy] = drawEyes(t);
+        headY += (gx * 0.30 - headY) * 0.16;
+        headX += (gy * 0.14 - headX) * 0.16;
+        if (pass === 0) continue;
+        viewer.loadSkin(sk, { model: 'slim' });
+        const p = viewer.playerObject, s = p.skin, ph = t / T * 2 * Math.PI;
+        const step = Math.sin(ph * 2);
+        s.leftLeg.rotation.x = step * 0.5;  s.rightLeg.rotation.x = -step * 0.5;
+        s.leftArm.rotation.x = -step * 0.42; s.rightArm.rotation.x = step * 0.42;
+        s.leftArm.rotation.z = 0.06; s.rightArm.rotation.z = -0.06;
+        p.position.y = Math.abs(Math.cos(ph * 2)) * 0.55;
+        p.rotation.y = 0.38 + Math.sin(ph) * 0.45;
+        s.head.rotation.y = headY;
+        s.head.rotation.x = headX + Math.sin(ph * 4) * 0.02;
+        viewer.render();
+        frames.push(viewer.canvas.toDataURL('image/png'));
+      }
+    }
+    out.textContent = 'OK\n' + frames.join('\n');
+  } catch (e) {
+    out.textContent = 'ERR ' + e + '\n' + (e && e.stack);
+  }
+})();
+</script>
+</body>
+</html>
+
