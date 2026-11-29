@@ -1,0 +1,7 @@
+# Архив мода выкладывается в GitHub Releases, а не в сам репозиторий
+dist/
+
+# Мусор Windows
+Thumbs.db
+desktop.ini
+*.log
