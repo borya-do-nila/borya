@@ -1,0 +1,39 @@
+name: Сборка
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Собрать мод
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код
+        uses: actions/checkout@v7
+
+      - name: Проверить gradle-wrapper.jar
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: Установить JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Настроить Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Собрать
+        run: ./gradlew build --no-daemon
+
+      - name: Выложить сборку
+        uses: actions/upload-artifact@v7
+        with:
+          name: mcfriend-сборка-сообщества
+          path: build/libs/*.jar
+          if-no-files-found: error

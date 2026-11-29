@@ -1,7 +1,26 @@
-# Архив мода выкладывается в GitHub Releases, а не в сам репозиторий
+# Архивы мода выкладываются в GitHub Releases, а не в сам репозиторий
 dist/
 
-# Мусор Windows
+# Gradle и сборка
+.gradle/
+build/
+out/
+run/
+classes/
+bin/
+
+# Редакторы
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# Мусор Windows и macOS
 Thumbs.db
 desktop.ini
+.DS_Store
 *.log

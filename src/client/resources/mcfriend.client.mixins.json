@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "net.donila.friend.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ExampleClientMixin",
+		"GuiTexts",
+		"ModelHeads",
+		"ParticleLightFromWindow"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
