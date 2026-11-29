@@ -4,3 +4,4 @@
 *.zip binary
 *.jar binary
 *.png binary
+*.yml text eol=lf
